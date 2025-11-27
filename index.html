@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealNet - Digital Healthcare</title>
+  <!-- Load SweetAlert2 CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <!-- Load SweetAlert2 JS (usually near the end of <body>) -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Poppins Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <!-- FontAwesome (for icons in services section) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/js/all.min.js"></script>
+
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+    }
+
+    /* Custom gradient style matching the user's specific hex codes */
+    .doctor-card-bg {
+      background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Custom background gradient for the Hero section */
+    .hero-bg {
+      background: linear-gradient(180deg,
+          rgb(254, 255, 255) 0%,
+          rgba(255, 255, 255, 1) 60%);
+    }
+
+    /* Custom blue accent for text */
+    .soft-blue {
+      color: #0ea5e9;
+    }
+
+    /* Custom gradient for buttons/accents (cyan to blue) */
+    .accent-blue {
+      background: linear-gradient(90deg, #06b6d4, #3b82f6);
+    }
+
+    /* Subtle shadow for floating cards */
+    .card-glow {
+      box-shadow: 0 10px 30px rgba(59, 130, 246, 0.12);
+    }
+
+    /* Doctor Card Overlap Styling for responsiveness */
+    .doctor-card-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 4xl;
+      margin: auto;
+      padding-left: 1.5rem;
+      /* px-6 from outside */
+      padding-right: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .doctor-card-img-wrap {
+        margin-right: -4rem;
+        /* Negative margin for overlap on desktop */
+        z-index: 10;
+      }
+
+      .doctor-card-content {
+        margin-left: -4rem;
+        /* Negative margin for overlap on desktop */
+      }
+
+      /* Swap positions for second card */
+      .doctor-card-2 .doctor-card-img-wrap {
+        order: 2;
+        margin-right: 0;
+        margin-left: -4rem;
+      }
+
+      .doctor-card-2 .doctor-card-content {
+        order: 1;
+        margin-right: -4rem;
+        margin-left: 0;
+      }
+    }
+
+    /* Modal Styles */
+    .modal-hidden {
+      display: none;
+    }
+
+    .modal-visible {
+      display: flex;
+    }
+  </style>
+</head>
+
+<body class="text-gray-700 antialiased">
+  <!-- Feedback Modal (Replaces alert()) -->
+  <div id="messageModal"
+    class="modal-hidden fixed inset-0 items-center justify-center z-50 bg-black bg-opacity-50 transition-opacity duration-300">
+    <div
+      class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full transform transition-all duration-300 scale-90 modal-content">
+      <h3 class="text-xl font-bold text-sky-600 mb-3">Notification</h3>
+      <p id="modalMessage" class="text-gray-700 mb-4">Message content here.</p>
+      <button onclick="hideMessage()"
+        class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="w-full border-b border-gray-100 px-3 font-semibold">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Placeholder Logo -->
+        <span
+          class="text-2xl font-extrabold bg-gradient-to-r from-sky-500 to-blue-600 text-transparent bg-clip-text"><img
+            src="./assests/logo.png" alt="" class="h-10"></span>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-gray-600">
+        <a href="#hero" class="text-[#0ea5e9]">Home</a>
+        <a href="#services" class="hover:text-[#0ea5e9] transition">Services</a>
+        <a href="#doctors" class="hover:text-[#0ea5e9] transition">Find Doctors</a>
+        <a href="#about-us" class="hover:text-[#0ea5e9] transition">About us</a>
+        <a href="#blog" class="hover:text-[#0ea5e9] transition">Blog</a>
+        <a href="#contact-us" class="hover:text-[#0ea5e9] transition">Contact us</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button onclick="openModal('joinUsModal')"
+          class="px-5 py-2 rounded-xl text-sm font-medium border border-transparent accent-blue text-white shadow hover:opacity-90 transition">
+          Join Our Team
+        </button>
+
+      </div>
+    </div>
+  </header>
+  <!-- HERO Section -->
+  <section class="hero-bg pb-20 pt-10" id="hero">
+    <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-10 items-center">
+      <!-- left content -->
+      <div class="space-y-6 lg:p-8">
+        <h1 class="text-4xl lg:text-5xl font-bold leading-snug">
+          Your <span class="soft-blue"> trusted partner</span> <br class="hidden lg:block" /> in
+          digital healthcare.
+        </h1>
+        <p class="text-gray-600 max-w-2xl text-start text-lg">
+          <span class="soft-blue font-semibold">Empowering Your Health at Every Step.</span>
+          Experience personalized medical care from the comfort of home —
+          <span class="soft-blue font-semibold">certified doctor</span> video
+          consults, appointment booking, prescriptions and follow-ups, all in
+          one place.
+        </p>
+
+        <div class="flex flex-wrap gap-4 items-center pt-2">
+          <button onclick="openModal('customerModal')"
+            class="inline-flex items-center gap-3 px-6 py-3 rounded-xl text-white font-semibold accent-blue shadow-lg hover:shadow-xl transition transform hover:scale-[1.02]">
+            Book
+            an appointment &rarr;
+          </button>
+        </div>
+
+        <!-- Trusted logos -->
+        <div class="pt-8">
+          <span class="font-semibold text-gray-500 leading-tight block mb-4">Trusted by millions across the
+            globe:</span>
+          <div class="flex gap-4">
+            <img src="./assests/icons.png" alt="logo1" class="h-12 w-auto transition transform hover:-translate-y-1" />
+          </div>
+        </div>
+      </div>
+
+      <!-- right content (image + floating cards) -->
+      <div class="relative flex justify-center mt-8 lg:mt-0 lg:p-0">
+        <!-- large hero image (using placeholder) -->
+        <div
+          class="w-full max-w-xs sm:max-w-sm aspect-[4/5] rounded-3xl overflow-hidden card-glow shadow-2xl transition duration-500 hover:scale-[1.02] hover:shadow-sky-300/50">
+          <img src="./assests/Group 1.png" alt="Telehealth Doctor Consultation" class="w-full h-full object-cover"
+            onerror="this.onerror=null; this.src='https://placehold.co/400x500/cccccc/ffffff?text=Doctor+Image';" />
+        </div>
+
+        <!-- small floating card: Happy Customers -->
+        <div
+          class="absolute top-10 right-4 lg:right-10 bg-white rounded-xl p-4 shadow-xl w-52 transition duration-500 hover:scale-[1.05] card-glow">
+          <div class="flex items-center gap-3">
+            <div
+              class="w-12 h-12 rounded-full bg-sky-100 flex items-center justify-center text-sky-600 font-bold text-lg">
+              4.8
+            </div>
+            <div class="text-sm">
+              <div class="font-bold text-gray-800">Happy Customers</div>
+              <div class="text-gray-500">2400+ Reviews</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- small floating label: Appointment Booking -->
+        <div
+          class="absolute bottom-10 left-4 lg:left-0 bg-white/95 backdrop-blur-sm rounded-xl px-4 py-2 text-sm shadow-xl font-medium text-gray-800 transition duration-500 hover:scale-[1.05] card-glow">
+          Easy Appointment Booking
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- services -->
+  <!-- Appointment Booking Form Section -->
+  <section class="bg-gray-50 py-16" id="services">
+    <div class="max-w-5xl mx-auto px-6">
+      <!-- Appointment / Booking Box -->
+      <div class="bg-white rounded-3xl p-8 sm:p-10 shadow-xl shadow-sky-100 border-2 border-[#0ea5e9]">
+        <h2 class="text-2xl sm:text-3xl font-semibold text-gray-800 mb-8">
+          <span
+            class="font-extrabold text-3xl sm:text-4xl bg-gradient-to-r from-sky-400 to-blue-600 text-transparent bg-clip-text">Easily
+            Book
+            an appointment in 3 simple steps</span>
+
+        </h2>
+        <form onsubmit="handleBookingSubmit(event)" class="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
+          <!-- Email -->
+          <div class="flex flex-col">
+            <label for="email" class="text-gray-600 text-sm font-medium mb-1 flex items-center gap-1">
+              <i class="fas fa-envelope text-blue-500"></i> Email Address
+            </label>
+            <input id="email" type="email" placeholder="Enter your email" required
+              class="border border-gray-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 focus:outline-none transition" />
+          </div>
+          <!-- Contact Number -->
+          <div class="flex flex-col">
+            <label for="phone" class="text-gray-600 text-sm font-medium mb-1 flex items-center gap-1"><i
+                class="fas fa-phone text-blue-500"></i> Contact Number</label>
+            <input id="phone" type="tel" placeholder="Enter contact number" required
+              class="border border-gray-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 focus:outline-none transition" />
+          </div>
+          <!-- Date -->
+          <div class="flex flex-col">
+            <label for="date" class="text-gray-600 text-sm font-medium mb-1 flex items-center gap-1"><i
+                class="fas fa-calendar-alt text-blue-500"></i> Date</label>
+            <input id="date" type="date" required
+              class="border border-gray-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 focus:outline-none transition" />
+          </div>
+          <!-- Submit Button -->
+          <div>
+            <button type="submit"
+              class="w-full px-6 py-3 rounded-xl font-bold bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md hover:shadow-lg transition transform hover:scale-[1.02]">
+              Book Now
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Services Section -->
+      <div class="mt-20 text-center">
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-800">
+          Top
+          <span class="bg-gradient-to-r from-sky-400 to-blue-600 text-transparent bg-clip-text">services</span>
+          we offer
+        </h2>
+
+        <p class="text-gray-600 max-w-3xl mx-auto mt-4">
+          In today’s fast-paced world, your health deserves the utmost
+          attention and convenience. That’s why HealNet offers a suite of
+          integrated services designed to cater to your healthcare needs
+          digitally.
+        </p>
+
+        <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <!-- Card 1: Online Consultations -->
+          <div
+            class="bg-white rounded-2xl p-8 shadow-lg border border-gray-100 hover:shadow-sky-200/50 transition duration-300 transform hover:-translate-y-1">
+            <div class="text-blue-600 text-5xl mb-4 mx-auto w-fit">
+              <!-- Video Icon -->
+              <i class="fa-solid fa-video text-blue-500"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-gray-800">
+              Online Consultations
+            </h3>
+            <p class="mt-2 text-gray-500 text-sm">
+              Consult with top doctors via video or chat—fast, secure and
+              private.
+            </p>
+          </div>
+
+          <!-- Card 2: In-Person Appointments -->
+          <div
+            class="bg-white rounded-2xl p-8 shadow-lg border border-gray-100 hover:shadow-sky-200/50 transition duration-300 transform hover:-translate-y-1">
+            <div class="text-blue-600 text-5xl mb-4 mx-auto w-fit">
+              <!-- Calendar Icon -->
+              <i class="fa-solid fa-calendar-alt text-blue-500"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-gray-800">
+              In-Person Appointments
+            </h3>
+            <p class="mt-2 text-gray-500 text-sm">
+              Book face-to-face visits at your convenience.
+            </p>
+          </div>
+
+          <!-- Card 3: Medicine Refills -->
+          <div
+            class="bg-white rounded-2xl p-8 shadow-lg border border-gray-100 hover:shadow-sky-200/50 transition duration-300 transform hover:-translate-y-1">
+            <div class="text-blue-600 text-5xl mb-4 mx-auto w-fit">
+              <!-- Pills Icon -->
+              <i class="fa-solid fa-prescription-bottle-medical text-blue-500"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-gray-800">
+              Medicine Refills
+            </h3>
+            <p class="mt-2 text-gray-500 text-sm">
+              Order your medicine refills online with no hassle.
+            </p>
+          </div>
+
+          <!-- Card 4: Health Checkups -->
+          <div
+            class="bg-white rounded-2xl p-8 shadow-lg border border-gray-100 hover:shadow-sky-200/50 transition duration-300 transform hover:-translate-y-1">
+            <div class="text-blue-600 text-5xl mb-4 mx-auto w-fit">
+              <!-- Stethoscope Icon -->
+              <i class="fa-solid fa-stethoscope text-blue-500"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-gray-800">
+              Health Checkups
+            </h3>
+            <p class="mt-2 text-gray-500 text-sm">
+              Schedule regular checkups to stay on top of your health.
+            </p>
+          </div>
+
+          <!-- Card 5: Medical Reports -->
+          <div
+            class="bg-white rounded-2xl p-8 shadow-lg border border-gray-100 hover:shadow-sky-200/50 transition duration-300 transform hover:-translate-y-1">
+            <div class="text-blue-600 text-5xl mb-4 mx-auto w-fit">
+              <!-- Medical Report Icon -->
+              <i class="fa-solid fa-file-medical text-blue-500"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-gray-800">
+              Medical Reports
+            </h3>
+            <p class="mt-2 text-gray-500 text-sm">
+              Get your test reports and medical history all in one place.
+            </p>
+          </div>
+
+          <!-- Card 6: Pharmacy Delivery (Added for visual completeness) -->
+          <div
+            class="bg-white rounded-2xl p-8 shadow-lg border border-gray-100 hover:shadow-sky-200/50 transition duration-300 transform hover:-translate-y-1">
+            <div class="text-blue-600 text-5xl mb-4 mx-auto w-fit">
+              <!-- Truck Icon -->
+              <i class="fa-solid fa-truck-medical text-blue-500"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-gray-800">
+              Pharmacy Delivery
+            </h3>
+            <p class="mt-2 text-gray-500 text-sm">
+              Have prescriptions delivered straight to your door quickly and securely.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Us Section -->
+  <section
+    class="bg-gray-50 py-16 mx-[30px] rounded-3xl border-2 border-sky-400 transition duration-300 transform hover:scale-[1.01] shadow-xl shadow-[0px_0px_10px-blue]"
+    id="about-us">
+    <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-10 items-center mx-4 rounded-full">
+      <!-- Left Image (Using Placeholder) -->
+      <div class="w-full">
+        <img src="./assests/Female doc.png"
+          class="rounded-2xl shadow-xl w-full object-cover transition duration-300 transform hover:scale-[1.01]"
+          onerror="this.onerror=null; this.src='https://placehold.co/600x400';" />
+      </div>
+
+      <!-- Right Content -->
+      <div>
+        <h3 class="text-[#0ea5e9] font-semibold mb-2">HealNet’s Story</h3>
+        <h2 class="text-4xl font-bold leading-tight mb-6 text-gray-800">Get to know us</h2>
+
+        <p class="text-gray-600 leading-relaxed mb-6">
+          HealNet is more than just an online medical service; it’s a movement
+          towards accessible, efficient, and compassionate healthcare for all.
+          Founded by a team of visionary doctors, healthcare professionals,
+          and technology experts, we are driven by the mission to deliver
+          exceptional medical care directly to you, no matter where you are.
+        </p>
+
+        <p class="text-gray-600 leading-relaxed mb-8">
+          Our platform is built on the pillars of trust, innovation, and
+          patient-centricity, ensuring that every interaction is personalized
+          and every treatment plan is tailored to your unique needs.
+        </p>
+
+        <a href="#"
+          class="inline-block px-6 py-3 rounded-xl font-bold text-white bg-gradient-to-r from-sky-500 to-blue-600 shadow-md hover:shadow-lg transition transform hover:scale-[1.02]">
+          Learn more about us
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section class="w-full py-20 px-4 flex justify-center bg-gray-50" id="doctors">
+    <div class="max-w-6xl w-full">
+      <!-- Heading + Paragraph -->
+      <div class="text-center max-w-3xl mx-auto">
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-800">
+          How <span class="bg-gradient-to-r from-sky-400 to-blue-600 text-transparent bg-clip-text">our platform</span>
+          works
+        </h2>
+
+        <p class="text-gray-600 mt-4 leading-relaxed">
+          Navigating your healthcare journey with HealNet is seamless. Just
+          follow these steps mentioned below. You can also see our FAQ section
+          for more guidance.
+        </p>
+      </div>
+
+      <!-- LEFT + RIGHT IMAGE AREA -->
+      <!-- Using a step-by-step visual representation -->
+      <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-10">
+        <!-- Step 1-3 -->
+        <div class="space-y-8">
+          <div
+            class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 flex items-start gap-4 hover:shadow-sky-200/50 transition duration-300 transform hover:-translate-y-1">
+            <div
+              class="flex-shrink-0 w-10 h-10 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">
+              1</div>
+            <div>
+              <h4 class="text-xl font-semibold text-gray-800">Find a Specialist</h4>
+              <p class="text-gray-600 mt-1">Use our directory to search for certified doctors based on specialty,
+                rating, and availability.</p>
+            </div>
+          </div>
+          <div
+            class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 flex items-start gap-4 hover:shadow-sky-200/50 transition duration-300 transform hover:-translate-y-1">
+            <div
+              class="flex-shrink-0 w-10 h-10 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">
+              2</div>
+            <div>
+              <h4 class="text-xl font-semibold text-gray-800">Book Your Time</h4>
+              <p class="text-gray-600 mt-1">Select a suitable time slot for an online video consultation or an in-person
+                visit.</p>
+            </div>
+          </div>
+          <div
+            class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100 flex items-start gap-4 hover:shadow-sky-200/50 transition duration-300 transform hover:-translate-y-1">
+            <div
+              class="flex-shrink-0 w-10 h-10 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">
+              3</div>
+            <div>
+              <h4 class="text-xl font-semibold text-gray-800">Receive Care</h4>
+              <p class="text-gray-600 mt-1">Attend your consultation and receive a diagnosis, prescription, or medical
+                advice securely.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Large illustration/image placeholder for process -->
+        <div class="w-full aspect-square md:aspect-[4/3] rounded-4xl h-[100%] shadow-xl shadow-[0px_0px_10px-blue]">
+          <img src="../generate.png" alt="Medical Process Flow Illustration" class="w-full h-full object-contain"
+            onerror="this.onerror=null; this.src='https://placehold.co/500x375';" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="w-full py-20 px-4 flex justify-center">
+    <div class="max-w-6xl w-full">
+      <!-- TOP HEADING -->
+      <div class="text-center max-w-3xl mx-auto">
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-800">
+          <span class="bg-gradient-to-r from-sky-400 to-blue-600 text-transparent bg-clip-text">Patient
+            Testimonials:</span>
+          <br />
+          Hear from Those We’ve Cared For
+        </h2>
+        <p class="text-gray-500 mt-4 leading-relaxed">
+          Discover the difference we make through the voices of those we’ve
+          served:
+        </p>
+      </div>
+
+      <!-- TESTIMONIAL ROW 1 -->
+      <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8 relative">
+        <!-- Card 1 -->
+        <div
+          class="bg-white p-6 rounded-2xl border border-[#CFE4F8] shadow-lg flex items-start gap-4 transition duration-300 transform hover:-translate-y-1 hover:shadow-2xl">
+          <img
+            src="https://th.bing.com/th/id/OIP.qiEUhNsFlhtPvVLbBpp13wHaHa?w=184&h=184&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3"
+            class="w-16 h-16 rounded-xl object-cover" alt="Linda A."
+            onerror="this.onerror=null; this.src='https://placehold.co/64x64';" />
+
+          <p class="text-gray-700 text-base leading-relaxed">
+            “After my knee surgery, the convenience of online consultations
+            made my recovery smoother than I could have imagined.”
+            <span class="font-semibold text-sky-600 block mt-1">- Linda A.</span>
+          </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div
+          class="bg-white p-6 rounded-2xl border border-[#CFE4F8] shadow-lg flex items-start gap-4 transition duration-300 transform hover:-translate-y-1 hover:shadow-2xl">
+          <img
+            src="https://th.bing.com/th/id/OIP.YtJ0WsjCnnz-SBxt5SJOJgAAAA?w=122&h=170&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3"
+            class="w-16 h-16 rounded-xl object-cover" alt="Henry B."
+            onerror="this.onerror=null; this.src='https://placehold.co/64x64';" />
+
+          <p class="text-gray-700 text-base leading-relaxed">
+            “Managing chronic conditions like diabetes requires a lot of
+            vigilance, but the medicine refill system has simplified my life.”
+            <span class="font-semibold text-sky-600 block mt-1">- Henry B.</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="mt-16 grid grid-cols-2 md:grid-cols-4 text-center gap-10 border-t border-b py-8 border-gray-100">
+        <div>
+          <h3
+            class="bg-gradient-to-r from-sky-400 to-blue-600 text-transparent bg-clip-text font-extrabold lg:text-4xl">
+            10,000+</h3>
+          <p class="text-gray-500 text-sm mt-1">Successful Consultations</p>
+        </div>
+
+        <div>
+          <h3
+            class="bg-gradient-to-r from-sky-400 to-blue-600 text-transparent bg-clip-text font-extrabold lg:text-4xl">
+            2,500+</h3>
+          <p class="text-gray-500 text-sm mt-1">Healthcare Professionals</p>
+        </div>
+
+        <div>
+          <h3
+            class="bg-gradient-to-r from-sky-400 to-blue-600 text-transparent bg-clip-text font-extrabold lg:text-4xl">
+            98%</h3>
+          <p class="text-gray-500 text-sm mt-1">Patient Satisfaction Rate</p>
+        </div>
+
+        <div>
+          <h3
+            class="bg-gradient-to-r from-sky-400 to-blue-600 text-transparent bg-clip-text font-extrabold lg:text-4xl">
+            200+</h3>
+          <p class="text-gray-500 text-sm mt-1">Top Specialists</p>
+        </div>
+      </div>
+
+      <!-- TESTIMONIAL ROW 2 -->
+      <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-8 relative">
+        <!-- Card 3 -->
+        <div
+          class="bg-white p-6 rounded-2xl border border-[#CFE4F8] shadow-lg flex items-start gap-4 transition duration-300 transform hover:-translate-y-1 hover:shadow-2xl">
+          <img
+            src="https://th.bing.com/th/id/OIP.fzyawR_e1fii304D2a0TBAAAAA?w=135&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3"
+            class="w-16 h-16 rounded-xl object-cover" alt="Joshua T."
+            onerror="this.onerror=null; this.src='https://placehold.co/64x64';" />
+
+          <p class="text-gray-700 text-base leading-relaxed">
+            “The prescription refill system is a game-changer for managing my
+            diabetes. It’s really efficient and completely hassle-free.”
+            <span class="font-semibold text-sky-600 block mt-1">- Joshua T.</span>
+          </p>
+        </div>
+
+        <!-- Card 4 -->
+        <div
+          class="bg-white p-6 rounded-2xl border border-[#CFE4F8] shadow-lg flex items-start gap-4 transition duration-300 transform hover:-translate-y-1 hover:shadow-2xl">
+          <img
+            src="https://th.bing.com/th/id/OIP.vvupRcyygW46V7KL7NivYAHaHa?w=156&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3"
+            class="w-16 h-16 rounded-xl object-cover" alt="Samantha K."
+            onerror="this.onerror=null; this.src='https://placehold.co/64x64';" />
+
+          <p class="text-gray-700 text-base leading-relaxed">
+            “Finding a doctor who really understands all of my health needs
+            has never been easier. This platform has changed my life.”
+            <span class="font-semibold text-sky-600 block mt-1">- Samantha K.</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Header and Main Content Section -->
+  <main class="container mx-auto px-4 py-12 max-w-6xl">
+
+    <!-- Title Section -->
+    <section class="text-center mb-16" id="blog">
+      <h1 class="bg-gradient-to-r from-sky-400 to-blue-600 text-transparent bg-clip-text font-extrabold lg:text">
+        Masters of Medicine:
+      </h1>
+      <h2 class="text-2xl sm:text-3xl font-semibold text-gray-800 mb-6">
+        Meet our team of specialists
+      </h2>
+      <p class="max-w-3xl mx-auto text-gray-500 leading-relaxed">
+        Our team of specialists are the backbone of HealNet's commitment. They specialize across an entire spectrum of
+        expertise, empathy, and a deep commitment to ensure your health is in the best hands.
+      </p>
+    </section>
+
+    <!-- Doctor Profile Cards -->
+    <section class="space-y-12">
+
+      <!-- Doctor 1: Dr. Sarah Johnson -->
+      <div class="doctor-card-bg rounded-xl p-6 sm:p-8 flex flex-col md:flex-row items-center relative overflow-hidden">
+        <!-- Decorative background elements (mimicking the original design's dots) -->
+        <div class="absolute top-0 left-0 w-32 h-32 bg-white/10 rounded-full -translate-x-1/2 -translate-y-1/2"></div>
+        <div class="absolute bottom-0 right-0 w-24 h-24 bg-white/10 rounded-full translate-x-1/3 translate-y-1/3"></div>
+
+        <!-- Doctor Image -->
+        <div class="md:w-1/3 lg:w-1/4 z-10 mb-6 md:mb-0 md:mr-8 flex-shrink-0">
+          <!-- Placeholder image with a rounded, professional look and light blue background -->
+          <img
+            src="data:image/jpeg;base64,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"
+            alt="Portrait of Dr. Sarah Johnson"
+            class="rounded-lg shadow-2xl object-cover w-full max-w-[200px] mx-auto md:max-w-none md:w-auto h-auto">
+        </div>
+
+        <!-- Doctor Details -->
+        <div class="text-white z-10 md:w-2/3 lg:w-3/4">
+          <h3 class="text-2xl font-bold mb-1">Dr. Sarah Johnson <span
+              class="text-cyan-200 text-base font-normal">(Cardiologist)</span></h3>
+          <p class="text-sm text-cyan-100 mb-6">
+            With a wealth of experience in cardiovascular health and diagnostics, Dr. Johnson is highly skilled in
+            managing complex heart conditions. She uses cutting-edge technology and compassionate care to ensure the
+            best outcomes for her patients. Book an appointment today.
+          </p>
+          <!-- Button to open Customer Contact Modal (Book Appointment) -->
+          <button onclick="openModal('customerModal')"
+            class="bg-white text-cyan-600 font-semibold py-3 px-6 rounded-lg hover:bg-gray-100 transition duration-200 shadow-lg text-sm">
+            Book Appointment
+          </button>
+        </div>
+      </div>
+
+      <!-- Doctor 2: Dr. Mark Lee -->
+      <div class="doctor-card-bg rounded-xl p-6 sm:p-8 flex flex-col md:flex-row items-center relative overflow-hidden">
+        <!-- Decorative background elements -->
+        <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full translate-x-1/2 -translate-y-1/2"></div>
+        <div class="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full -translate-x-1/3 translate-y-1/3"></div>
+
+        <!-- Doctor Image -->
+        <div class="md:w-1/3 lg:w-1/4 z-10 mb-6 md:mb-0 md:mr-8 flex-shrink-0">
+          <!-- Placeholder image with a rounded, professional look and light blue background -->
+          <img
+            src="data:image/jpeg;base64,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"
+            alt="Portrait of Dr. Mark Lee"
+            class="rounded-lg shadow-2xl object-cover w-full max-w-[200px] mx-auto md:max-w-none md:w-auto h-auto">
+        </div>
+
+        <!-- Doctor Details -->
+        <div class="text-white z-10 md:w-2/3 lg:w-3/4">
+          <h3 class="text-2xl font-bold mb-1">Dr. Mark Lee <span
+              class="text-cyan-200 text-base font-normal">(Dermatologist)</span></h3>
+          <p class="text-sm text-cyan-100 mb-6">
+            Dr. Lee is a highly sought-after dermatologist specializing in skin health and anti-aging treatments. He has
+            published numerous papers on regenerative dermatology and is committed to the prevention and treatment of
+            common and complex skin issues.
+          </p>
+          <button onclick="openModal('customerModal')"
+            class="bg-white text-cyan-600 font-semibold py-3 px-6 rounded-lg hover:bg-gray-100 transition duration-200 shadow-lg text-sm">
+            Book Appointment
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- Help Desk / Contact Section -->
+    <section class="text-center mt-20 p-8 sm:p-12 rounded-xl bg-white shadow-xl border border-gray-100" id="contact-us">
+      <h2 class="text-3xl font-extrabold text-gray-800 mb-3">
+        Reach our <span class="bg-gradient-to-r from-sky-400 to-blue-600 text-transparent bg-clip-text">Help Desk</span>
+        for support
+      </h2>
+      <p class="text-gray-500 mb-8 max-w-2xl mx-auto text-sm">
+        Questions? Need technical help? Our dedicated support team is ready to help you with any issues.
+      </p>
+
+      <form class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+        <div class="relative w-full sm:w-1/3">
+          <input type="text" placeholder="Enter Your Full Name"
+            class="w-full border border-cyan-200 focus:border-cyan-500 focus:ring-cyan-500 rounded-full py-3 px-5 text-sm pl-12 shadow-sm transition">
+          <!-- Icon placeholder -->
+          <svg class="w-5 h-5 absolute left-4 top-1/2 transform -translate-y-1/2 text-cyan-400" fill="none"
+            stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+          </svg>
+        </div>
+        <div class="relative w-full sm:w-1/3">
+          <input type="email" placeholder="Enter Your Email Address"
+            class="w-full border border-cyan-200 focus:border-cyan-500 focus:ring-cyan-500 rounded-full py-3 px-5 text-sm pl-12 shadow-sm transition">
+          <!-- Icon placeholder -->
+          <svg class="w-5 h-5 absolute left-4 top-1/2 transform -translate-y-1/2 text-cyan-400" fill="none"
+            stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M3 8l7.89 5.26c.71.48 1.54.48 2.25 0L21 8m-2 7H5a2 2 0 01-2-2V7a2 2 0 012-2h14a2 2 0 012 2v6a2 2 0 01-2 2z">
+            </path>
+          </svg>
+        </div>
+        <button type="submit"
+          class="px-5 py-2 rounded-xl text-sm font-medium border border-transparent accent-blue text-white shadow hover:opacity-90 transition">
+          Contact Us
+          <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+          </svg>
+        </button>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- Footer Section -->
+  <footer class="bg-gray-50 border-t border-gray-100 mt-12">
+    <div class="container mx-auto px-4 py-12 max-w-6xl">
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-10">
+
+        <!-- Company Info / Branding (Column 1) -->
+        <div class="col-span-2 md:col-span-2">
+          <!-- Logo & Brand Name -->
+          <div class="flex items-center text-cyan-600 mb-4">
+            <!-- Logo Placeholder (Using SVG for the wave/heart shape) -->
+
+            <img src="./assests/logo.png" alt="" class="h-9 font-bold">
+          </div>
+
+          <p class="text-gray-500 text-sm mb-6 max-w-xs">
+            Delivering personalized medical care, right at the palm of your hands.
+          </p>
+
+          <!-- Social Media Icons -->
+          <div class="flex space-x-4 text-gray-400">
+            <img src="./assests/ic_baseline-facebook.png" alt="" class="w-7 h-7">
+            <img src="./assests/mdi_instagram.png" alt="" class="w-7 h-7">
+            <img src="./assests/mdi_youtube.png" alt="" class="w-7 h-7">
+            <img src="./assests/mdi_linkedin.png" alt="" class="w-7 h-7">
+
+
+
+          </div>
+        </div>
+
+        <!-- Footer Links (Columns 2-4) -->
+        <div>
+          <h4 class="font-semibold text-gray-800 mb-4 text-base">Support</h4>
+          <ul class="space-y-3 text-sm text-gray-500">
+            <li><a href="#" class="hover:text-cyan-600 transition">Getting Started</a></li>
+            <li><a href="#" class="hover:text-cyan-600 transition">Help Center</a></li>
+            <li><a href="#" class="hover:text-cyan-600 transition">Live Chat</a></li>
+            <li><a href="#" class="hover:text-cyan-600 transition">Report an Error</a></li>
+            <li><a href="#" class="hover:text-cyan-600 transition">Contact Specialist</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold text-gray-800 mb-4 text-base">Services</h4>
+          <ul class="space-y-3 text-sm text-gray-500">
+            <li><a href="#" class="hover:text-cyan-600 transition">Booking Appointment</a></li>
+            <li><a href="#" class="hover:text-cyan-600 transition">Insurance Partners</a></li>
+            <li><a href="#" class="hover:text-cyan-600 transition">e-Prescriptions</a></li>
+            <li><a href="#" class="hover:text-cyan-600 transition">Medical Records</a></li>
+            <li><a href="#" class="hover:text-cyan-600 transition">Mobile Access</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold text-gray-800 mb-4 text-base">Legal</h4>
+          <ul class="space-y-3 text-sm text-gray-500">
+            <li><a href="#" class="hover:text-cyan-600 transition">Terms & Conditions</a></li>
+            <li><a href="#" class="hover:text-cyan-600 transition">Privacy Policy</a></li>
+            <li><a href="#" class="hover:text-cyan-600 transition">Cookie Policy</a></li>
+            <li><a href="#" class="hover:text-cyan-600 transition">Grounding References</a></li>
+            <li><a href="#" class="hover:text-cyan-600 transition">Patient Charter</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Copyright Row -->
+      <div class="mt-12 pt-8 border-t border-gray-200 text-center text-xs text-gray-400">
+        &copy; 2024 HealNet. All Rights Reserved.
+      </div>
+
+    </div>
+  </footer>
+  <!--
+    These components are designed to be copied and pasted directly into your existing
+    HTML page. Ensure you have the following prerequisites loaded:
+    1. Tailwind CSS (via CDN or local build)
+    2. SweetAlert2 CSS (in <head>): <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    3. SweetAlert2 JS (in <body>, near the bottom): <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+-->
+
+  <!-- --------------------------------- -->
+  <!-- 1. CUSTOMER CONTACT MODAL (Book Appointment) -->
+  <!-- --------------------------------- -->
+  <div id="customerModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog"
+    aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      <!-- Modal Overlay -->
+      <div class="fixed inset-0 bg-black bg-opacity-75 transition-opacity" aria-hidden="true"
+        onclick="closeModal('customerModal')"></div>
+
+      <!-- Modal Content Container -->
+      <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+      <div
+        class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full">
+        <div class="bg-white p-8 sm:p-10">
+          <div class="flex justify-between items-start">
+            <h3 class="text-2xl font-bold text-indigo-700" id="modal-title">Book Appointment / Contact Us</h3>
+            <button onclick="closeModal('customerModal')"
+              class="text-gray-400 hover:text-gray-700 transition duration-150">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+
+          <form id="customerContactForm" class="mt-6 space-y-4">
+
+            <!-- Full Name -->
+            <div>
+              <label for="c_fullName" class="block text-sm font-medium text-gray-700 mb-1">Your Full Name</label>
+              <input type="text" id="c_fullName" name="c_fullName" required
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+            </div>
+
+            <!-- Email Address -->
+            <div>
+              <label for="c_email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+              <input type="email" id="c_email" name="c_email" required
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+            </div>
+
+            <!-- Inquiry Type -->
+            <div>
+              <label for="c_inquiryType" class="block text-sm font-medium text-gray-700 mb-1">Reason for Contact</label>
+              <select id="c_inquiryType" name="c_inquiryType" required
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 bg-white rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                <option value="">Select Inquiry Type</option>
+                <option value="appointment">Schedule New Appointment</option>
+                <option value="billing">Billing/Insurance Question</option>
+                <option value="general">General Information Request</option>
+                <option value="feedback">Feedback</option>
+              </select>
+            </div>
+
+            <!-- Message -->
+            <div>
+              <label for="c_message" class="block text-sm font-medium text-gray-700 mb-1">Your Message</label>
+              <textarea id="c_message" name="c_message" rows="3" required
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"></textarea>
+            </div>
+
+            <!-- Submit Button -->
+            <div>
+              <button type="submit" id="customerSubmitButton"
+                class="w-full flex justify-center py-2 px-4 border border-transparent rounded-xl shadow-lg text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-300 disabled:opacity-50">
+                Send Message
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- --------------------------------- -->
+  <!-- 2. JOIN OUR TEAM MODAL -->
+  <!-- --------------------------------- -->
+  <div id="joinUsModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog"
+    aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      <!-- Modal Overlay -->
+      <div class="fixed inset-0 bg-black bg-opacity-75 transition-opacity" aria-hidden="true"
+        onclick="closeModal('joinUsModal')"></div>
+
+      <!-- Modal Content Container -->
+      <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+      <div
+        class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full">
+        <div class="bg-white p-8 sm:p-10">
+          <div class="flex justify-between items-start">
+            <h3 class="text-2xl font-bold text-indigo-700" id="modal-title">Join Our Team</h3>
+            <button onclick="closeModal('joinUsModal')"
+              class="text-gray-400 hover:text-gray-700 transition duration-150">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+          <p class="text-sm text-gray-700 mt-2">
+            This join our team form is exclusively for professionals and staff interested in <b>providing care and
+              services</b> as part of our team. If you are a client looking to book an appointment or inquire about
+            receiving services, please use the 'Book Appointment / Contact Us' button instead.
+          </p>
+
+          <form id="joinUsForm" class="mt-6 space-y-4">
+
+            <!-- Full Name -->
+            <div>
+              <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+              <input type="text" id="fullName" name="fullName" required
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+            </div>
+
+            <!-- Email Address -->
+            <div>
+              <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+              <input type="email" id="email" name="email" required
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+            </div>
+
+            <!-- Position of Interest -->
+            <div>
+              <label for="position" class="block text-sm font-medium text-gray-700 mb-1">Position of Interest</label>
+              <select id="position" name="position" required
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 bg-white rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+                <option value="">Select a Role</option>
+                <option value="physician">Physician (MD/DO)</option>
+                <option value="nurse">Registered Nurse (RN)</option>
+                <option value="assistant">Medical Assistant</option>
+                <option value="admin">Administrative Staff</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <!-- Experience (Years) -->
+            <div>
+              <label for="experience" class="block text-sm font-medium text-gray-700 mb-1">Years of Experience</label>
+              <input type="number" id="experience" name="experience" min="0" max="50" value="0" required
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+            </div>
+
+            <!-- Cover Letter/Message -->
+            <div>
+              <label for="message" class="block text-sm font-medium text-gray-700 mb-1">Brief Message/Cover
+                Letter</label>
+              <textarea id="message" name="message" rows="3" required
+                class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"></textarea>
+            </div>
+
+            <!-- Submit Button -->
+            <div>
+              <button type="submit" id="joinUsSubmitButton"
+                class="w-full flex justify-center py-2 px-4 border border-transparent rounded-xl shadow-lg text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-300 disabled:opacity-50">
+                Submit Application
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- --------------------------------- -->
+  <!-- JAVASCRIPT FOR MODALS AND FORMS -->
+  <!-- --------------------------------- -->
+  <script>
+    /**
+     * Shows a custom modal with a given message, replacing alert().
+     * @param {string} message - The message to display.
+     */
+    function showMessage(message) {
+      const modal = document.getElementById('messageModal');
+      const modalMessage = document.getElementById('modalMessage');
+
+      // Update content
+      modalMessage.textContent = message;
+
+      // Show the modal
+      modal.classList.remove('modal-hidden');
+      modal.classList.add('modal-visible');
+
+      // Animate the content in
+      const content = modal.querySelector('.modal-content');
+      content.classList.remove('scale-90');
+      content.classList.add('scale-100');
+    }
+
+    /**
+     * Hides the custom modal.
+     */
+    function hideMessage() {
+      const modal = document.getElementById('messageModal');
+      const content = modal.querySelector('.modal-content');
+
+      // Animate the content out
+      content.classList.remove('scale-100');
+      content.classList.add('scale-90');
+
+      // Hide the modal after transition (optional: using a timeout for smoother transition)
+      setTimeout(() => {
+        modal.classList.remove('modal-visible');
+        modal.classList.add('modal-hidden');
+      }, 300);
+    }
+
+    /**
+     * Handles the main booking form submission.
+     */
+    function handleBookingSubmit(event) {
+      event.preventDefault(); // Stop page reload
+
+      // For a real app, you would collect data here:
+      const email = document.getElementById('email').value;
+      const phone = document.getElementById('phone').value;
+      const date = document.getElementById('date').value;
+
+      // Simulate API call success
+      showMessage(`Thank you, a booking request for ${date} has been sent to your email: ${email}!`);
+
+      // Reset the form after submission
+      event.target.reset();
+    }
+
+    /**
+     * Handles the help desk contact form submission.
+     */
+    function handleContactSubmit(event) {
+      event.preventDefault(); // Stop page reload
+
+      // Simulate API call success
+      showMessage('Your contact request has been received. Our team will reach out to you shortly!');
+
+      // Reset the form after submission
+      event.target.reset();
+    }
+    // Global functions to open and close modals
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.remove('hidden');
+      document.body.style.overflow = 'hidden'; // Prevent scrolling the background
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+      document.body.style.overflow = 'auto'; // Restore background scrolling
+    }
+
+    // Function to show messages using SweetAlert2
+    function showSweetAlert(icon, title, text, html) {
+      Swal.fire({
+        icon: icon, // 'success', 'error', 'warning', 'info', 'question'
+        title: title,
+        text: text,
+        html: html,
+        confirmButtonColor: '#4f46e5', // Indigo-600
+        timer: 5000,
+        timerProgressBar: true
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const joinUsForm = document.getElementById('joinUsForm');
+      const customerContactForm = document.getElementById('customerContactForm');
+
+      const joinUsSubmitButton = document.getElementById('joinUsSubmitButton');
+      const customerSubmitButton = document.getElementById('customerSubmitButton');
+
+      // Listen for 'Escape' key to close active modal
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          // Check which modal is currently open and close it
+          if (!document.getElementById('customerModal').classList.contains('hidden')) {
+            closeModal('customerModal');
+          } else if (!document.getElementById('joinUsModal').classList.contains('hidden')) {
+            closeModal('joinUsModal');
+          }
+        }
+      });
+
+      // Mock API Submission Function (Handles exponential backoff)
+      async function mockApiCall(data, formType) {
+        const maxRetries = 3;
+        let delay = 1000;
+        const mockEndpoint = formType === 'joinUs' ? 'Job Application' : 'Customer Inquiry';
+
+        for (let attempt = 0; attempt < maxRetries; attempt++) {
+          try {
+            console.log(`[Mock API Call: ${mockEndpoint}] Attempt ${attempt + 1}: Submitting data...`, data);
+
+            // Simulate a network delay (1-2 seconds)
+            await new Promise(resolve => setTimeout(resolve, Math.random() * 1000 + 1000));
+
+            // 80% chance of success on first attempt, lower chances on retries
+            const successRate = 0.8 / (attempt + 1);
+            if (Math.random() < successRate) {
+              console.log("[Mock API Call] Success.");
+              const message = formType === 'joinUs'
+                ? `Application received for <strong>${data.fullName}</strong>. We will contact you soon!`
+                : `Thank you for your inquiry, <strong>${data.c_fullName}</strong>. We will respond within 24 hours.`;
+              return {success: true, message: message};
+            } else {
+              // Simulate a temporary network error
+              throw new Error("Temporary network issue. Retrying...");
+            }
+
+          } catch (error) {
+            // Suppress logs for retries
+            if (attempt === maxRetries - 1) {
+              throw new Error("Failed to submit request after multiple retries. Please check your network and try again.");
+            }
+            // Exponential backoff
+            await new Promise(resolve => setTimeout(resolve, delay));
+            delay *= 2; // Double the delay
+          }
+        }
+      }
+
+      // Generic Form Submission Handler
+      async function handleFormSubmission(e, form, submitButton, formType) {
+        e.preventDefault();
+
+        // Disable button and show loading state
+        submitButton.disabled = true;
+        const originalText = submitButton.textContent;
+        submitButton.innerHTML = `
+                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Submitting...
+            `;
+
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+
+        try {
+          const result = await mockApiCall(data, formType);
+          if (result.success) {
+            showSweetAlert('success', 'Submission Successful!', null, result.message);
+            form.reset(); // Clear the form on success
+            closeModal(formType === 'joinUs' ? 'joinUsModal' : 'customerModal');
+          } else {
+            // Should be caught by the try/catch block, but included for completeness
+            showSweetAlert('error', 'Submission Failed', 'An unexpected error occurred.', null);
+          }
+        } catch (error) {
+          showSweetAlert('error', 'Error Processing Request', error.message, null);
+        } finally {
+          // Re-enable button
+          submitButton.disabled = false;
+          submitButton.textContent = originalText;
+        }
+      }
+
+
+      // 1. Customer Contact Form Listener
+      customerContactForm.addEventListener('submit', (e) => {
+        handleFormSubmission(e, customerContactForm, customerSubmitButton, 'customer');
+      });
+
+      // 2. Join Us Form Listener
+      joinUsForm.addEventListener('submit', (e) => {
+        handleFormSubmission(e, joinUsForm, joinUsSubmitButton, 'joinUs');
+      });
+    });
+  </script>
+</body>
+
+</html>
